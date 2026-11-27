@@ -1,0 +1,352 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DRAGO - Research Portal</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px Arial;background:#f5f7f8;color:#243746}
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#183653;color:white;padding:22px 15px}
+.brand{font-size:22px;font-weight:bold}
+.brand small{display:block;font-size:11px;margin-top:5px;color:#bdcbd6}
+nav{margin-top:30px}
+nav button{display:block;width:100%;padding:12px;border:0;background:none;color:white;text-align:left;cursor:pointer;border-radius:6px;margin:4px 0}
+nav button:hover,nav button.active{background:#2b506e}
+.main{flex:1;min-width:0}
+.topbar{background:white;padding:22px 30px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between}
+.content{padding:30px;max-width:1200px;margin:auto}
+h1{font-size:25px;margin:0 0 8px}
+h2{font-size:18px}
+.sub{color:#71808b;font-size:13px}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:10px}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,1fr);margin-bottom:20px}
+.two{grid-template-columns:1.3fr 1fr}
+.card{background:white;border:1px solid #dce5eb;border-radius:8px;padding:18px}
+.number{font-size:28px;font-weight:bold;margin-top:8px}
+.btn{background:#2d628c;color:white;border:0;padding:10px 14px;border-radius:5px;cursor:pointer}
+.btn:hover{background:#183653}
+.light{background:#edf3f7;color:#183653}
+.page{display:none}
+.page.active{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee;gap:10px}
+.tag{background:#edf3f7;padding:5px 9px;border-radius:15px;font-size:11px}
+.done{background:#e9f3ee;color:#39765d}
+.progress{background:#fff1d9;color:#926b24}
+.bar{height:7px;background:#eee;margin-top:12px;border-radius:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:#5c8b79}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #eee;font-size:13px}
+th{background:#f8fafb;color:#637582}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d5dfe5;border-radius:5px;margin:5px 0 12px}
+label{font-size:12px;color:#637582}
+.modal{display:none;position:fixed;inset:0;background:#0006;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;padding:22px;border-radius:9px;width:100%;max-width:430px}
+.close{float:right;border:0;background:none;font-size:22px;cursor:pointer}
+.footer{text-align:center;color:#89949c;font-size:12px;margin-top:30px}
+@media(max-width:750px){
+.app{display:block}.sidebar{width:100%}nav{display:flex;overflow:auto;margin-top:15px}
+nav button{white-space:nowrap;width:auto}.stats{grid-template-columns:repeat(2,1fr)}
+.two{grid-template-columns:1fr}.content{padding:18px 12px}
+.topbar{padding:17px}.heading{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+<div class="brand">DRAGO<small>RESEARCH PROJECT PORTAL</small></div>
+<nav>
+<button class="active" data-page="dashboard">Overview</button>
+<button data-page="projects">Projects</button>
+<button data-page="tasks">Tasks</button>
+<button data-page="team">Team</button>
+<button data-page="references">References</button>
+<button data-page="activity">Activity</button>
+</nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<span>CSE326 · Group Project</span>
+<b>Team DRAGO</b>
+</header>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+<div class="heading">
+<div><h1>Project Overview</h1><p class="sub">Manage your team's research work.</p></div>
+<button class="btn" onclick="show('taskModal')">+ Add Task</button>
+</div>
+
+<div class="grid stats">
+<div class="card">Projects<div class="number" id="np">1</div></div>
+<div class="card">Total Tasks<div class="number" id="nt">0</div></div>
+<div class="card">Completed<div class="number" id="nd">0</div></div>
+<div class="card">Team Members<div class="number">3</div></div>
+</div>
+
+<div class="grid two">
+<div class="card">
+<h2>Current Project</h2>
+<h3>Research Project Collaboration Portal</h3>
+<p class="sub">Manage academic research projects and team activities.</p>
+<div class="sub">Task Completion</div>
+<div class="bar"><span id="bar" style="width:0%"></span></div>
+<p class="sub" id="percent">0% completed</p>
+</div>
+
+<div class="card">
+<h2>Team Members</h2>
+<div class="row">Chaitnaya <span class="tag">Leader</span></div>
+<div class="row">Mayank Kumar <span class="tag">Member</span></div>
+<div class="row">Mayank Sharma <span class="tag">Member</span></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<h2>Recent Tasks</h2><div id="recent"></div>
+</div>
+</section>
+
+<!-- PROJECTS -->
+<section class="page" id="projects">
+<div class="heading">
+<h1>Projects</h1>
+<button class="btn" onclick="show('projectModal')">+ New Project</button>
+</div>
+<div id="projectList" class="grid"></div>
+</section>
+
+<!-- TASKS -->
+<section class="page" id="tasks">
+<div class="heading">
+<h1>Tasks</h1>
+<button class="btn" onclick="show('taskModal')">+ Add Task</button>
+</div>
+<div class="card" style="overflow:auto">
+<table>
+<thead><tr><th>Task</th><th>Assigned To</th><th>Due Date</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="taskList"></tbody>
+</table>
+</div>
+</section>
+
+<!-- TEAM -->
+<section class="page" id="team">
+<h1>Team Members</h1>
+<div class="grid stats" style="margin-top:20px">
+<div class="card"><h3>Chaitnaya</h3><p class="sub">Team Leader</p>Project Management</div>
+<div class="card"><h3>Mayank Kumar</h3><p class="sub">Member 2</p>Interface Design</div>
+<div class="card"><h3>Mayank Sharma</h3><p class="sub">Member 3</p>Research References</div>
+</div>
+</section>
+
+<!-- REFERENCES -->
+<section class="page" id="references">
+<div class="heading">
+<h1>Research References</h1>
+<button class="btn" onclick="show('refModal')">+ Add Reference</button>
+</div>
+<div class="card" id="refList"></div>
+</section>
+
+<!-- ACTIVITY -->
+<section class="page" id="activity">
+<h1>Activity History</h1>
+<div class="card" id="activityList" style="margin-top:20px"></div>
+</section>
+
+<div class="footer">DRAGO · Research Project Collaboration Portal · CSE326</div>
+</div>
+</main>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal" id="taskModal">
+<div class="modal-box">
+<button class="close" onclick="hide('taskModal')">×</button>
+<h2>Add New Task</h2>
+<form id="taskForm">
+<label>Task Name</label>
+<input id="taskName" required placeholder="Enter task name">
+<label>Assigned To</label>
+<select id="owner">
+<option>Chaitnaya</option><option>Mayank Kumar</option><option>Mayank Sharma</option>
+</select>
+<label>Due Date</label>
+<input type="date" id="date">
+<label>Status</label>
+<select id="status"><option>To do</option><option>In progress</option><option>Completed</option></select>
+<button class="btn">Save Task</button>
+</form>
+</div>
+</div>
+
+<!-- PROJECT MODAL -->
+<div class="modal" id="projectModal">
+<div class="modal-box">
+<button class="close" onclick="hide('projectModal')">×</button>
+<h2>New Project</h2>
+<form id="projectForm">
+<label>Project Name</label>
+<input id="pname" required>
+<label>Description</label>
+<textarea id="pdesc"></textarea>
+<button class="btn">Save Project</button>
+</form>
+</div>
+</div>
+
+<!-- REFERENCE MODAL -->
+<div class="modal" id="refModal">
+<div class="modal-box">
+<button class="close" onclick="hide('refModal')">×</button>
+<h2>Add Reference</h2>
+<form id="refForm">
+<label>Title</label>
+<input id="rtitle" required>
+<label>Website Link</label>
+<input id="rurl" type="url" required placeholder="https://">
+<button class="btn">Save Reference</button>
+</form>
+</div>
+</div>
+
+<script>
+// Initial Data
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[
+{name:"Plan website layout",owner:"Chaitnaya",date:"",status:"In progress"},
+{name:"Prepare team page",owner:"Mayank Kumar",date:"",status:"To do"},
+{name:"Collect references",owner:"Mayank Sharma",date:"",status:"To do"}
+];
+let projects=JSON.parse(localStorage.getItem("projects"))||[
+{name:"Research Project Collaboration Portal",desc:"Manage academic research projects and team activities."}
+];
+let refs=JSON.parse(localStorage.getItem("refs"))||[];
+let activities=JSON.parse(localStorage.getItem("activities"))||[];
+
+const $=id=>document.getElementById(id);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function save(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+localStorage.setItem("projects",JSON.stringify(projects));
+localStorage.setItem("refs",JSON.stringify(refs));
+localStorage.setItem("activities",JSON.stringify(activities));
+render();
+}
+
+function log(msg){
+activities.unshift({msg,time:new Date().toLocaleString()});
+activities=activities.slice(0,30);
+}
+
+function show(id){$(id).style.display="flex"}
+function hide(id){$(id).style.display="none"}
+
+// Navigation
+document.querySelectorAll("nav button").forEach(btn=>{
+btn.onclick=()=>{
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+btn.classList.add("active");
+$(btn.dataset.page).classList.add("active");
+};
+});
+
+// Main Display
+function render(){
+let done=tasks.filter(t=>t.status==="Completed").length;
+let pct=tasks.length?Math.round(done/tasks.length*100):0;
+
+$("np").textContent=projects.length;
+$("nt").textContent=tasks.length;
+$("nd").textContent=done;
+$("bar").style.width=pct+"%";
+$("percent").textContent=pct+"% completed";
+
+$("taskList").innerHTML=tasks.map((t,i)=>`
+<tr>
+<td>${safe(t.name)}</td>
+<td>${safe(t.owner)}</td>
+<td>${safe(t.date)||"—"}</td>
+<td><select onchange="changeStatus(${i},this.value)">
+${["To do","In progress","Completed"].map(s=>`<option ${s===t.status?"selected":""}>${s}</option>`).join("")}
+</select></td>
+<td><button class="btn light" onclick="deleteTask(${i})">Delete</button></td>
+</tr>`).join("")||'<tr><td colspan="5">No tasks yet.</td></tr>';
+
+$("recent").innerHTML=tasks.slice(0,4).map(t=>`
+<div class="row">${safe(t.name)} <span class="tag">${safe(t.status)}</span></div>
+`).join("")||"No tasks added.";
+
+$("projectList").innerHTML=projects.map(p=>`
+<div class="card"><h3>${safe(p.name)}</h3><p class="sub">${safe(p.desc)}</p></div>
+`).join("");
+
+$("refList").innerHTML=refs.map((r,i)=>`
+<div class="row"><a href="${safe(r.url)}" target="_blank" rel="noopener">${safe(r.title)}</a>
+<button class="btn light" onclick="deleteRef(${i})">Remove</button></div>
+`).join("")||"No references added.";
+
+$("activityList").innerHTML=activities.map(a=>`
+<div class="row">${safe(a.msg)} <span class="sub">${safe(a.time)}</span></div>
+`).join("")||"No activity yet.";
+}
+
+// Task Functions
+function changeStatus(i,s){
+tasks[i].status=s;
+log("Updated task: "+tasks[i].name);
+save();
+}
+
+function deleteTask(i){
+log("Deleted task: "+tasks[i].name);
+tasks.splice(i,1);
+save();
+}
+
+function deleteRef(i){
+refs.splice(i,1);
+log("Removed a reference");
+save();
+}
+
+// Add Task
+$("taskForm").onsubmit=e=>{
+e.preventDefault();
+tasks.push({name:$("taskName").value,owner:$("owner").value,date:$("date").value,status:$("status").value});
+log("Added task: "+$("taskName").value);
+save();e.target.reset();hide("taskModal");
+};
+
+// Add Project
+$("projectForm").onsubmit=e=>{
+e.preventDefault();
+projects.push({name:$("pname").value,desc:$("pdesc").value});
+log("Created project: "+$("pname").value);
+save();e.target.reset();hide("projectModal");
+};
+
+// Add Reference
+$("refForm").onsubmit=e=>{
+e.preventDefault();
+refs.push({title:$("rtitle").value,url:$("rurl").value});
+log("Added reference: "+$("rtitle").value);
+save();e.target.reset();hide("refModal");
+};
+
+render();
+</script>
+</body>
+</html>
